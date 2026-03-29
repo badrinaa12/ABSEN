@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LANYARD ATTENDANCE AKTUARIA 2025</title>
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      background: #f5f5f5;
+    }
+    
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    h2 {
+      color: #2c3e50;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #34495e;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    
+    .btn-primary { background: #3498db; color: white; }
+    .btn-success { background: #2ecc71; color: white; }
+    .btn-warning { background: #e74c3c; color: white; }
+    .btn-info { background: #17a2b8; color: white; }
+    
+    .btn:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    
+    video, canvas {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 8px;
+      margin: 15px auto;
+      display: block;
+      background: #000;
+    }
+    
+    .video-container {
+      text-align: center;
+      margin: 20px 0;
+      padding: 20px;
+      border: 2px dashed #ddd;
+      border-radius: 10px;
+    }
+    
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    
+    .location-info {
+      background: #e8f4fc;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #3498db;
+    }
+    
+    .permission-help {
+      background: #fff3cd;
+      padding: 12px;
+      border-radius: 6px;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+    
+    .status-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e74c3c;
+    }
+    
+    .status-dot.ready { background: #2ecc71; }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .debug-panel {
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 12px;
+      margin-top: 15px;
+    }
+    
+    .config-input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 LANYARD ATTENDANCE AKTUARIA 2025</h2>
+    
+    <div class="permission-help">
+      <strong>📌 PENTING:</strong><br>
+      1. Masukkan URL Google Apps Script kamu di bawah<br>
+      2. Izinkan akses kamera & lokasi<br>
+      3. Data akan langsung masuk ke Google Sheets
+    </div>
+    
+    <div class="form-group">
+      <label>🔗 Google Apps Script URL:</label>
+      <input type="text" id="appsScriptUrl" class="config-input" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-info" onclick="testConnection()" style="margin-top: 5px;">🔍 Test Connection</button>
+    </div>
+    
+    <div class="form-group">
+      <label>🆔 Student ID / NIM</label>
+      <input type="text" id="nim" placeholder="Enter Student ID">
+    </div>
+    
+    <div class="form-group">
+      <label>👤 Full Name</label>
+      <input type="text" id="name" placeholder="Enter your full name">
+    </div>
+    
+    <div class="form-group">
+      <label>📊 Attendance Status</label>
+      <select id="status">
+        <option value="Present">Present ✅</option>
+        <option value="Absent">Absent ❌</option>
+      </select>
+    </div>
+    
+    <div class="video-container">
+      <button class="btn btn-primary" onclick="startCamera()" id="cameraBtn">📷 Start Camera</button>
+      <video id="video" playsinline autoplay muted style="display:none;"></video>
+      <canvas id="canvas" style="display:none;"></canvas>
+      <button class="btn btn-warning" onclick="takePhoto()" id="photoBtn" disabled>📸 Take Photo</button>
+    </div>
+    
+    <button class="btn btn-primary" onclick="getLocation()" id="locationBtn">📍 Get Location</button>
+    
+    <div id="locationInfo" class="location-info">📍 Location not captured yet</div>
+    
+    <div class="status-indicator">
+      <div class="status-item"><div class="status-dot" id="studentStatus"></div><span>Student Info</span></div>
+      <div class="status-item"><div class="status-dot" id="photoStatus"></div><span>Photo</span></div>
+      <div class="status-item"><div class="status-dot" id="locationStatus"></div><span>Location</span></div>
+    </div>
+    
+    <button class="btn btn-success" onclick="submitAttendance()" id="submitBtn" disabled>✅ Submit Attendance</button>
+    
+    <div id="message"></div>
+    
+    <div class="debug-panel" id="debugInfo">
+      <strong>🔧 Status:</strong> Ready<br>
+      <strong>URL:</strong> Not configured<br>
+      <strong>Last:</strong> -
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // ATTENDANCE SYSTEM - LANGSUNG BUKA FILE
+    // ============================================
+    
+    let cameraStream = null;
+    let photoTaken = false;
+    let locationData = null;
+    let capturedPhotoData = null;
+    
+    function getAppsScriptUrl() {
+      return document.getElementById('appsScriptUrl').value.trim();
+    }
+    
+    function updateDebugInfo(msg) {
+      const url = getAppsScriptUrl();
+      document.getElementById('debugInfo').innerHTML = `
+        <strong>🔧 Status:</strong> ${msg || 'Ready'}<br>
+        <strong>URL:</strong> ${url ? url.substring(0, 50) + '...' : 'Not set'}<br>
+        <strong>Student:</strong> ${document.getElementById('nim').value.trim() ? '✓' : '✗'} NIM, ${document.getElementById('name').value.trim() ? '✓' : '✗'} Name<br>
+        <strong>Photo:</strong> ${photoTaken ? '✓' : '✗'}<br>
+        <strong>Location:</strong> ${locationData ? '✓' : '✗'}<br>
+        <strong>Last:</strong> ${window.lastMsg || '-'}
+      `;
+    }
+    
+    function updateUI() {
+      const nim = document.getElementById('nim').value.trim();
+      const name = document.getElementById('name').value.trim();
+      
+      document.getElementById('studentStatus').className = 'status-dot' + (nim && name ? ' ready' : '');
+      document.getElementById('photoStatus').className = 'status-dot' + (photoTaken ? ' ready' : '');
+      document.getElementById('locationStatus').className = 'status-dot' + (locationData ? ' ready' : '');
+      
+      const canSubmit = nim && name && photoTaken && locationData;
+      document.getElementById('submitBtn').disabled = !canSubmit;
+      
+      updateDebugInfo();
+    }
+    
+    async function startCamera() {
+      const video = document.getElementById('video');
+      try {
+        if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: "user" }, 
+          audio: false 
+        });
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        document.getElementById('canvas').style.display = 'none';
+        document.getElementById('cameraBtn').textContent = '🔄 Restart Camera';
+        document.getElementById('photoBtn').disabled = false;
+        showMessage('✅ Camera ready!', 'success');
+        await video.play();
+      } catch (error) {
+        showMessage('❌ Camera error: ' + error.message, 'error');
+      }
+    }
+    
+    function takePhoto() {
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      if (!cameraStream) { showMessage('Start camera first!', 'error'); return; }
+      
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.font = 'bold 14px Arial';
+      ctx.fillStyle = 'white';
+      ctx.shadowColor = 'black';
+      ctx.fillText(new Date().toLocaleString(), 10, 30);
+      
+      capturedPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+      canvas.style.display = 'block';
+      video.style.display = 'none';
+      if (cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; }
+      
+      photoTaken = true;
+      document.getElementById('photoBtn').disabled = true;
+      document.getElementById('cameraBtn').textContent = '📷 Start Camera';
+      showMessage('✅ Photo captured!', 'success');
+      updateUI();
+    }
+    
+    function getLocation() {
+      if (!navigator.geolocation) { showMessage('Geolocation not supported', 'error'); return; }
+      const btn = document.getElementById('locationBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> Getting location...';
+      
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          locationData = {
+            lat: pos.coords.latitude.toFixed(6),
+            lng: pos.coords.longitude.toFixed(6),
+            accuracy: Math.round(pos.coords.accuracy),
+            mapUrl: `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`
+          };
+          document.getElementById('locationInfo').innerHTML = `
+            <strong>✅ Location Captured</strong><br>
+            📍 Lat: ${locationData.lat}<br>
+            📍 Lng: ${locationData.lng}<br>
+            🎯 Accuracy: ${locationData.accuracy} meters<br>
+            <a href="${locationData.mapUrl}" target="_blank">🗺️ View on Maps</a>
+          `;
+          showMessage('✅ Location saved!', 'success');
+          btn.disabled = false;
+          btn.innerHTML = '📍 Get Location';
+          updateUI();
+        },
+        (err) => {
+          showMessage('❌ Location error: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.innerHTML = '📍 Get Location';
+        }
+      );
+    }
+    
+    // SUBMIT USING FORM + IFRAME (BYPASS CORS)
+    function submitAttendance() {
+      const url = getAppsScriptUrl();
+      if (!url) { showMessage('Please enter Apps Script URL!', 'error'); return; }
+      
+      const nim = document.getElementById('nim').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const status = document.getElementById('status').value;
+      
+      if (!nim || !name) { showMessage('Fill NIM and Name!', 'error'); return; }
+      if (!photoTaken) { showMessage('Take photo first!', 'error'); return; }
+      if (!locationData) { showMessage('Get location first!', 'error'); return; }
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="loading"></span> Saving to Google Sheets...';
+      showMessage('Saving data...', 'info');
+      
+      // Create form
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = url;
+      form.target = 'attendance_iframe';
+      form.style.display = 'none';
+      
+      const fields = {
+        nim: nim,
+        name: name,
+        status: status,
+        photo: capturedPhotoData,
+        latitude: locationData.lat,
+        longitude: locationData.lng,
+        accuracy: locationData.accuracy,
+        mapUrl: locationData.mapUrl,
+        timestamp: new Date().toISOString(),
+        datetime: new Date().toLocaleString()
+      };
+      
+      for (const [key, value] of Object.entries(fields)) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = value;
+        form.appendChild(input);
+      }
+      
+      // Create iframe
+      let iframe = document.getElementById('attendance_iframe');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.name = 'attendance_iframe';
+        iframe.id = 'attendance_iframe';
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+      }
+      
+      iframe.onload = function() {
+        window.lastMsg = 'Data sent successfully!';
+        showMessage(`
+          <strong>✅ Attendance Saved to Google Sheets!</strong><br>
+          Student: ${name}<br>
+          ID: ${nim}<br>
+          Status: ${status === 'Present' ? 'Present ✅' : 'Absent ❌'}<br>
+          Time: ${new Date().toLocaleString()}
+        `, 'success');
+        
+        // Reset form after 3 seconds
+        setTimeout(() => {
+          document.getElementById('nim').value = '';
+          document.getElementById('name').value = '';
+          document.getElementById('status').value = 'Present';
+          document.getElementById('locationInfo').innerHTML = '📍 Location not captured yet';
+          document.getElementById('video').style.display = 'none';
+          document.getElementById('canvas').style.display = 'none';
+          locationData = null;
+          photoTaken = false;
+          capturedPhotoData = null;
+          document.getElementById('photoBtn').disabled = true;
+          document.getElementById('submitBtn').disabled = true;
+          document.getElementById('submitBtn').innerHTML = '✅ Submit Attendance';
+          document.getElementById('cameraBtn').textContent = '📷 Start Camera';
+          updateUI();
+        }, 3000);
+        
+        iframe.onload = null;
+        document.body.removeChild(form);
+      };
+      
+      iframe.onerror = function() {
+        window.lastMsg = 'Error submitting';
+        showMessage('Failed to save. Check URL and deployment settings.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '✅ Submit Attendance';
+        document.body.removeChild(form);
+      };
+      
+      document.body.appendChild(form);
+      form.submit();
+      
+      // Timeout
+      setTimeout(() => {
+        if (document.body.contains(form)) {
+          document.body.removeChild(form);
+          if (submitBtn.disabled) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '✅ Submit Attendance';
+            showMessage('Request timeout. Check connection.', 'error');
+          }
+        }
+      }, 30000);
+      
+      updateDebugInfo('Saving...');
+    }
+    
+    function testConnection() {
+      const url = getAppsScriptUrl();
+      if (!url) { showMessage('Enter URL first!', 'error'); return; }
+      showMessage('Testing connection...', 'info');
+      
+      fetch(url + '?test=1', { method: 'GET', mode: 'no-cors' })
+        .then(() => {
+          window.lastMsg = 'Test request sent';
+          showMessage('✅ Test request sent. Check Google Sheets if data appears.', 'success');
+        })
+        .catch(err => {
+          window.lastMsg = err.message;
+          showMessage('⚠️ Test request sent (CORS ignored). Check Google Sheets for data.', 'info');
+        });
+    }
+    
+    function showMessage(text, type) {
+      const msgDiv = document.getElementById('message');
+      msgDiv.innerHTML = `<div class="status ${type}">${text}</div>`;
+      window.lastMsg = text.substring(0, 100);
+      updateDebugInfo();
+      if (type === 'success') {
+        setTimeout(() => { if (msgDiv.innerHTML.includes('success')) msgDiv.innerHTML = ''; }, 5000);
+      }
+    }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('nim').addEventListener('input', updateUI);
+      document.getElementById('name').addEventListener('input', updateUI);
+      updateUI();
+      
+      // Load saved URL
+      const savedUrl = localStorage.getItem('appsScriptUrl');
+      if (savedUrl) {
+        document.getElementById('appsScriptUrl').value = savedUrl;
+      }
+      
+      // Save URL when changed
+      document.getElementById('appsScriptUrl').addEventListener('change', function() {
+        localStorage.setItem('appsScriptUrl', this.value);
+      });
+    });
+  </script>
+</body>
+</html>
